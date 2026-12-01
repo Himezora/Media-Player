@@ -76,7 +76,7 @@ public class PlaylistScene {
         Button createButton = createFlatButton("Create Playlist");
         createButton.setOnAction(e -> createPlaylist());
 
-        Region spacer = new Reggition();
+        Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
         Button backButton = createFlatButton("Go back");
