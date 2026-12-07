@@ -1,8 +1,7 @@
-package me.funkel.scenes;
+package me.funkel.views;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.geometry.Side;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
@@ -11,14 +10,15 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 import me.funkel.Client;
 import me.funkel.playlists.Playlist;
+import me.funkel.ui.Icon;
+import me.funkel.ui.Theme;
+import me.funkel.ui.UI;
 
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class PlaylistScene {
+public class PlaylistView {
 
-    private static final String PANEL_STYLE = "-fx-background-color: rgba(30, 30, 30, 0.85);";
-    private static final String DIVIDER_STYLE = "-fx-border-color: rgba(255, 255, 255, 0.2);";
     private static final String ROW_STYLE = "-fx-background-color: rgba(255, 255, 255, 0.05); -fx-background-radius: 6px; -fx-cursor: hand;";
     private static final String ROW_SELECTED_STYLE = "-fx-background-color: rgba(255, 255, 255, 0.22); -fx-background-radius: 6px; -fx-cursor: hand;";
     private static final String INPUT_STYLE = "-fx-background-color: rgba(255, 255, 255, 0.08);" +
@@ -35,8 +35,8 @@ public class PlaylistScene {
     private static final Color MARKER_COLOR = Color.rgb(255, 255, 255, 0.6);
     private static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
-    private final SceneManager sceneManager;
-    private final HBox outer = new HBox();
+    private final ViewManager viewManager;
+    private final HBox root = new HBox();
     private final VBox playlistEntries = new VBox(8);
     private final VBox infoContent = new VBox(10);
     private final TextField nameField = new TextField();
@@ -44,71 +44,93 @@ public class PlaylistScene {
 
     private Playlist selected;
 
-    public PlaylistScene(SceneManager sceneManager) {
-        this.sceneManager = sceneManager;
-        outer.setStyle("-fx-background-color: #669cd1;");
+    public PlaylistView(ViewManager viewManager) {
+        this.viewManager = viewManager;
+        IO.println("fe");
+        root.setStyle(Theme.BACKGROUND_STYLE);
 
         VBox left = createLeftColumn();
         VBox middle = createMiddleColumn();
         right = createRightColumn();
         HBox.setHgrow(middle, Priority.ALWAYS);
 
-        outer.getChildren().addAll(left, middle, right);
-        refreshList();
-        refreshInfo();
+        root.getChildren().addAll(left, middle, right);
+        refresh();
     }
 
     // ---------- Left column: actions ----------
 
     private VBox createLeftColumn() {
         VBox left = new VBox(10);
-        left.setPrefWidth(250);
+        left.setPrefWidth(Theme.SIDEBAR_WIDTH);
         left.setMinWidth(220);
         left.setPadding(new Insets(20));
-        left.setStyle(PANEL_STYLE + DIVIDER_STYLE + "-fx-border-width: 0 1px 0 0;");
+        left.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 0 1px 0 0;");
 
         Label header = createHeader("Playlists");
 
         nameField.setPromptText("Playlist name");
-        nameField.setStyle(INPUT_STYLE);
+        nameField.setStyle(Theme.INPUT_STYLE);
         nameField.setOnAction(e -> createPlaylist());
 
-        Button createButton = createFlatButton("Create Playlist");
+        Button createButton = UI.flatButton("Create Playlist", Icon.ADD);
         createButton.setOnAction(e -> createPlaylist());
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        Button backButton = createFlatButton("Go back");
-        backButton.setOnAction(e -> sceneManager.showMainMenu());
+        Button backButton = UI.flatButton("Go back", Icon.BACK);
+        backButton.setOnAction(e -> viewManager.showMainMenuView());
 
         left.getChildren().addAll(header, nameField, createButton, spacer, backButton);
         return left;
     }
 
-    private void createPlaylist() {
+//    private void createPlaylist() {
+//        List<Playlist> playlists = Client.getClient().getPlaylistManager().getPlayaDenBossa();
+//        // Highest id + 1, so ids stay unique even after deleting playlists
+//        int id = playlists.stream().mapToInt(Playlist::getId).max().orElse(0) + 1;
+//        String name = nameField.getText().trim();
+//        if (name.isEmpty()) {
+//            name = "Playlist " + id;
+//        }
+//        Playlist playlist = new Playlist(name, id);
+//        playlists.add(playlist);
+//        nameField.clear();
+//        select(playlist);
+//    }
+
+        private void createPlaylist() {
         List<Playlist> playlists = Client.getClient().getPlaylistManager().getPlayaDenBossa();
         // Highest id + 1, so ids stay unique even after deleting playlists
         int id = playlists.stream().mapToInt(Playlist::getId).max().orElse(0) + 1;
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
-            name = "Playlist " + id;
+            name = "Unnamed " + id;
         }
         Playlist playlist = new Playlist(name, id);
         playlists.add(playlist);
         nameField.clear();
-        select(playlist);
+        selectAndRefresh(playlist);
     }
 
-    private void select(Playlist playlist) {
-        selected = playlist;
+    private void refresh() {
         refreshList();
         refreshInfo();
     }
 
+    private void select(Playlist playlist) {
+        selected = playlist;
+    }
+
+    private void selectAndRefresh(Playlist playlist) {
+        select(playlist);
+        refresh();
+    }
+
     private void deletePlaylist(Playlist playlist) {
         Client.getClient().getPlaylistManager().getPlayaDenBossa().remove(playlist);
-        select(selected == playlist ? null : selected);
+        selectAndRefresh(selected == playlist ? null : selected);
     }
 
     private void toggleInfo() {
@@ -126,7 +148,7 @@ public class PlaylistScene {
 
         playlistEntries.setPadding(new Insets(0, 4, 0, 0));
         // Clicking empty space in the list unselects the current playlist
-        playlistEntries.setOnMouseClicked(e -> select(null));
+        playlistEntries.setOnMouseClicked(e -> selectAndRefresh(null));
 
         ScrollPane scrollPane = new ScrollPane(playlistEntries);
         scrollPane.setFitToWidth(true);
@@ -164,47 +186,24 @@ public class PlaylistScene {
         name.setOnMouseClicked(e -> {
             e.consume();
             selected = playlist;
-            sceneManager.showPlaylistDetail(playlist);
+            viewManager.showPlaylistDetailView(playlist);
         });
 
         // Clicking anywhere else on the row selects it, clicking it again unselects it
         row.setOnMouseClicked(e -> {
             e.consume();
-            select(playlist == selected ? null : playlist);
+            selectAndRefresh(playlist == selected ? null : playlist);
         });
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        row.getChildren().addAll(name, spacer, createOptionsMarker(row, name, playlist));
+//        row.getChildren().addAll(name, spacer, createOptionsMarker(row, name, playlist));
+        row.getChildren().addAll(name, spacer, UI.optionsMarker(
+                UI.menuItem("Rename", ()  -> startRename(row, name, playlist)),
+                UI.menuItem("Delete", () -> deletePlaylist(playlist)),
+                UI.menuItem("Infos", this::toggleInfo)));
         return row;
-    }
-
-    // The "⋮" marker at the right edge of a row that opens the options menu
-    private Label createOptionsMarker(HBox row, Label name, Playlist playlist) {
-        Label marker = new Label("⋮");
-        marker.setTextFill(MARKER_COLOR);
-        marker.setFont(Font.font("Segoe UI", FontWeight.BOLD, 20));
-        marker.setPadding(new Insets(0, 8, 0, 8));
-        marker.setOnMouseEntered(e -> marker.setTextFill(Color.WHITE));
-        marker.setOnMouseExited(e -> marker.setTextFill(MARKER_COLOR));
-
-        MenuItem rename = new MenuItem("Rename");
-        rename.setOnAction(e -> startRename(row, name, playlist));
-        MenuItem delete = new MenuItem("Delete");
-        delete.setOnAction(e -> deletePlaylist(playlist));
-        MenuItem info = new MenuItem("Infos");
-        info.setOnAction(e -> toggleInfo());
-
-        ContextMenu menu = new ContextMenu(rename, delete, info);
-        menu.setStyle(MENU_STYLE);
-
-        marker.setOnMouseClicked(e -> {
-            e.consume();
-            //info.setText(right.isVisible() ? "Hide Info" : "Show Info");
-            menu.show(marker, Side.BOTTOM, 0, 0);
-        });
-        return marker;
     }
 
     // Swaps the name label for a text field: Enter saves, Escape or clicking away cancels
@@ -217,8 +216,7 @@ public class PlaylistScene {
             if (!newName.isEmpty()) {
                 playlist.setName(newName);
             }
-            refreshList();
-            refreshInfo();
+            refresh();
         });
         field.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ESCAPE) refreshList();
@@ -239,7 +237,7 @@ public class PlaylistScene {
         right.setPrefWidth(300);
         right.setMinWidth(240);
         right.setPadding(new Insets(20));
-        right.setStyle(PANEL_STYLE + DIVIDER_STYLE + "-fx-border-width: 0 0 0 1px;");
+        right.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 0 0 0 1px;");
 
         right.getChildren().addAll(createHeader("Info"), infoContent);
         return right;
@@ -251,9 +249,7 @@ public class PlaylistScene {
             infoContent.getChildren().add(createInfoLabel("No playlist selected."));
             return;
         }
-        Label name = new Label(selected.getName());
-        name.setTextFill(Color.WHITE);
-        name.setFont(Font.font("Segoe UI", FontWeight.BOLD, 20));
+        Label name = UI.boldLabel(selected.getName(), 20);
         name.setWrapText(true);
 
         infoContent.getChildren().addAll(
@@ -281,30 +277,7 @@ public class PlaylistScene {
         return label;
     }
 
-    private Button createFlatButton(String text) {
-        String base = "-fx-font-size: 15px;" +
-                "-fx-font-family: 'Segoe UI';" +
-                "-fx-text-fill: white;" +
-                "-fx-background-radius: 6px;" +
-                "-fx-background-insets: 0;" +
-                "-fx-cursor: hand;";
-        String normal = base + "-fx-background-color: rgba(255, 255, 255, 0.06);";
-        String hover = base + "-fx-background-color: rgba(255, 255, 255, 0.14);";
-        String pressed = base + "-fx-background-color: rgba(255, 255, 255, 0.24);";
-
-        Button button = new Button(text);
-        button.setMaxWidth(Double.MAX_VALUE);
-        button.setPrefHeight(40);
-        button.setFocusTraversable(false);
-        button.setStyle(normal);
-        button.setOnMouseEntered(e -> button.setStyle(hover));
-        button.setOnMouseExited(e -> button.setStyle(normal));
-        button.setOnMousePressed(e -> button.setStyle(pressed));
-        button.setOnMouseReleased(e -> button.setStyle(button.isHover() ? hover : normal));
-        return button;
-    }
-
-    public HBox getOuter() {
-        return outer;
+    public HBox getRoot() {
+        return root;
     }
 }
