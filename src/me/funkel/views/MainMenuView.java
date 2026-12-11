@@ -20,6 +20,8 @@ public class MainMenuView {
     private final AnchorPane root = new AnchorPane();
 
     public MainMenuView(ViewManager viewManager) {
+        root.setPadding(new Insets(5));
+
         VBox sidebar = createSidebar();
         AnchorPane.setTopAnchor(sidebar, 0.0);
         AnchorPane.setBottomAnchor(sidebar, 0.0);
@@ -59,11 +61,7 @@ public class MainMenuView {
 
     private VBox createSidebar() {
         VBox sidebar = new VBox(10);
-        sidebar.setStyle(
-                "-fx-background-color: rgba(30, 30, 30, 0.72);" +
-                        "-fx-border-color: rgba(255, 255, 255, 0.55);" +
-                        "-fx-border-width: 0 1px 0 0;"
-        );
+        sidebar.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE);
         double sidebarWidth = 250;
         sidebar.setPrefWidth(sidebarWidth);
         sidebar.setMaxWidth(sidebarWidth);

@@ -109,11 +109,13 @@ public class ViewManager {
     }
 
     public void showPlaylistView() {
+        // Changes made in the detail view (rename, cover, songs) must show up in the list
+        playlistView.refresh();
         setRoot(playlistView.getRoot());
     }
 
     public void showPlaylistDetailView(Playlist playlist) {
-        playlistDetailView.setPlaylist(playlist);
+        playlistDetailView.setCurrentPlaylist(playlist);
         setRoot(playlistDetailView.getRoot());
     }
 

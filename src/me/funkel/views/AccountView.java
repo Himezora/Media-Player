@@ -10,7 +10,7 @@ public class AccountView {
     private VBox root = new VBox(10);
 
     public AccountView(ViewManager viewManager) {
-        Button backButton = new Button("Go back");
+        Button backButton = new Button("Return");
         backButton.setPrefSize(200, 50);
         //backButton.setAlignment(Pos.BOTTOM_LEFT);
         //BorderPane.setAlignment(backButton, Pos.BOTTOM_LEFT);

@@ -69,7 +69,7 @@ public final class Theme {
     public static final String BACKGROUND_STYLE = "-fx-background-color: #669cd1;";
     public static final String PANEL_STYLE = "-fx-background-color: rgba(30, 30, 30, 0.85);";
     public static final String DIALOG_STYLE = "-fx-background-color: rgb(30, 30, 30);";
-    public static final String DIVIDER_STYLE = "-fx-border-color: rgba(255, 255, 255, 0.2);";
+    public static final String DIVIDER_STYLE = "-fx-border-color: rgba(255, 255, 255, 0.55);";
     public static final String TRANSPARENT_SCROLL_STYLE = "-fx-background-color: transparent; -fx-background: transparent;";
 
     // Playlist rows (headers)
@@ -83,7 +83,7 @@ public final class Theme {
     public static final String FLAT_BUTTON_STYLE = "-fx-font-size: 15px;" +
             "-fx-font-family: '" + Theme.FONT_FAMILY + "';" +
             "-fx-text-fill: white;" +
-            "-fx-background-radius: 6px;" +
+            "-fx-background-radius: 16px;" +
             "-fx-background-insets: 0;" +
             "-fx-padding: 0 14px 0 14px;" +
             "-fx-cursor: hand;";

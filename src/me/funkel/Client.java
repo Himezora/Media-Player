@@ -1,5 +1,7 @@
 package me.funkel;
 
+import javafx.stage.Screen;
+import me.funkel.media.AudioPlayer;
 import me.funkel.playlists.PlaylistManager;
 
 public class Client {
@@ -10,10 +12,13 @@ public class Client {
 
     private final PlaylistManager playlistManager = new PlaylistManager();
 
+    private final AudioPlayer audioPlayer = new AudioPlayer();
+
     public void init() {
-        this.clientName = "Quanta Media Player";
-        this.programName = "Quanta";
+        this.clientName = "Ramu Music";
+        this.programName = "Ramu";
         this.companyName = "Nocturne Media";
+
     }
 
     public static Client getClient() {
@@ -34,5 +39,9 @@ public class Client {
 
     public PlaylistManager getPlaylistManager() {
         return playlistManager;
+    }
+
+    public AudioPlayer getAudioPlayer() {
+        return audioPlayer;
     }
 }

@@ -1,5 +1,6 @@
 package me.funkel.ui;
 
+import javafx.collections.ObservableList;
 import javafx.event.Event;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -31,6 +32,12 @@ public final class UI {
         Label label = new Label(text);
         label.setTextFill(color);
         label.setFont(Theme.font(size));
+        return label;
+    }
+
+    public static Label wrapLabel(String text, double size, Color color) {
+        Label label = label(text, size, color);
+        label.setWrapText(true);
         return label;
     }
 
@@ -164,6 +171,9 @@ public final class UI {
      */
     public static void startInlineEdit(Pane parent, Node replaced, String initialText,
                                        Consumer<String> onCommit, Runnable onFinish) {
+        int replacedIndex = parent.getChildren().indexOf(replaced);
+        if (replacedIndex < 0) return;
+
         TextField field = new TextField(initialText);
         field.setStyle(Theme.INPUT_STYLE);
         field.setOnMouseClicked(Event::consume);
@@ -189,7 +199,10 @@ public final class UI {
             if (!focused) finish.run();
         });
 
-        parent.getChildren().set(parent.getChildren().indexOf(replaced), field);
+//        ObservableList<Node> nodes = parent.getChildren();
+//        if (nodes.contains(replaced)) nodes.set(nodes.indexOf(replaced), field);
+
+        parent.getChildren().set(replacedIndex, field);
         field.requestFocus();
         field.selectAll();
     }

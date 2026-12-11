@@ -10,7 +10,7 @@ public class SettingsView {
     private final StackPane root = new StackPane();
 
     public SettingsView(ViewManager viewManager) {
-        Button backButton = new Button("Go back");
+        Button backButton = new Button("Return");
         backButton.setPrefSize(200, 50);
         StackPane.setMargin(backButton, new Insets(0, 0, 20, 20));
         root.setAlignment(Pos.BOTTOM_LEFT);
