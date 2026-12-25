@@ -1,5 +1,6 @@
 package me.funkel.media;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import javafx.scene.image.Image;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaException;
@@ -29,7 +30,9 @@ public class AudioTrack {
     private String artist = "Unknown artist";
     private String album = "";
     private String genre = "";
+    @JsonIgnore
     private Duration length = Duration.UNKNOWN;
+    @JsonIgnore
     private Image cover;
 
     public AudioTrack(File file) {
@@ -124,19 +127,23 @@ public class AudioTrack {
         return genre;
     }
 
+    @JsonIgnore
     public Duration getLength() {
         return length;
     }
 
+    @JsonIgnore
     public Image getCover() {
         return cover;
     }
 
+    @JsonIgnore
     public long getFileSize() {
         return file.length();
     }
 
     /** File type in upper case, e.g. "MP3". */
+    @JsonIgnore
     public String getFormat() {
         String name = file.getName();
         int dot = name.lastIndexOf('.');

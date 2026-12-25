@@ -73,12 +73,16 @@ public final class Theme {
     public static final String TRANSPARENT_SCROLL_STYLE = "-fx-background-color: transparent; -fx-background: transparent;";
 
     // Playlist rows (headers)
-    public static final String ROW_STYLE = "-fx-background-color: rgba(255, 255, 255, 0.05); -fx-background-radius: 6px; -fx-cursor: hand;";
-    public static final String ROW_SELECTED_STYLE = "-fx-background-color: rgba(255, 255, 255, 0.22); -fx-background-radius: 6px; -fx-cursor: hand;";
+//    public static final String ROW_STYLE = "-fx-background-color: rgba(255, 255, 255, 0.05); -fx-background-radius: 6px; -fx-cursor: hand;";
+    public static final String ROW_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.48); -fx-background-radius: 6px; -fx-cursor: hand;";
+//    public static final String ROW_SELECTED_STYLE = "-fx-background-color: rgba(255, 255, 255, 0.22); -fx-background-radius: 6px; -fx-cursor: hand;";
+    public static final String ROW_SELECTED_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.62); -fx-background-radius: 6px; -fx-cursor: hand;";
 
     // Song rows, darker than playlist rows to tell them apart
-    public static final String TRACK_ROW_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.18); -fx-background-radius: 6px; -fx-cursor: hand;";
-    public static final String TRACK_ROW_SELECTED_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.38); -fx-background-radius: 6px; -fx-cursor: hand;";
+//    public static final String TRACK_ROW_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.18); -fx-background-radius: 6px; -fx-cursor: hand;";
+    public static final String TRACK_ROW_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.38); -fx-background-radius: 6px; -fx-cursor: hand;";
+    public static final String TRACK_ROW_SELECTED_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.48); -fx-background-radius: 6px; -fx-cursor: hand;";
+//    public static final String TRACK_ROW_SELECTED_STYLE = "-fx-background-color: rgba(0, 0, 0, 0.38); -fx-background-radius: 6px; -fx-cursor: hand;";
 
     public static final String FLAT_BUTTON_STYLE = "-fx-font-size: 15px;" +
             "-fx-font-family: '" + Theme.FONT_FAMILY + "';" +
@@ -111,4 +115,16 @@ public final class Theme {
             "-fx-border-color: white;" +
             "-fx-border-style: segments(8, 6);" +
             "-fx-border-radius: 6px;";
+
+//    public static final String BUTTON_STYLE = "-fx-background-color: rgb(40, 40, 40);" +
+//            "-fx-background-radius: 6px;" +
+//            "-fx-text-base-color: white;" +
+//            "-fx-focused-text-base-color: white;" +
+//            "-fx-selection-bar: rgba(255, 255, 255, 0.14);";
+
+    // ---------- Resources ----------
+
+//    public static final String MAIN_BACKGROUND_PATH = "/images/cherry blossom.jpg";
+    public static final String MAIN_BACKGROUND_PATH = "/images/135921730_p0.png";
+
 }

@@ -2,10 +2,11 @@ package me.funkel.views;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 
-public class AccountView {
+public class AccountView implements ViewController {
 
     private VBox root = new VBox(10);
 
@@ -26,7 +27,12 @@ public class AccountView {
 
     }
 
-    public VBox getRoot() {
+    @Override
+    public Parent getRoot() {
         return root;
     }
+
+//    public VBox getRoot() {
+//        return root;
+//    }
 }

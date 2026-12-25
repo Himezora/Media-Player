@@ -2,15 +2,13 @@ package me.funkel.views;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
-import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.FontWeight;
 import javafx.stage.Window;
 import me.funkel.Client;
 import me.funkel.media.AudioPlayer;
@@ -18,9 +16,10 @@ import me.funkel.media.AudioTrack;
 import me.funkel.playlists.Playlist;
 import me.funkel.ui.*;
 
+import java.io.IOException;
 import java.util.List;
 
-public class PlaylistDetailView {
+public class PlaylistDetailView implements ViewController {
 
     private static final double PLAYLIST_COVER_SIZE = Theme.SIDEBAR_WIDTH - 40;
     private static final double SONG_COVER_SIZE = 260;
@@ -30,7 +29,7 @@ public class PlaylistDetailView {
 
     private final ViewManager viewManager;
     private Playlist playlist;
-    private final AudioPlayer player = Client.getClient().getAudioPlayer();
+    private final AudioPlayer player = Client.getInstance().getAudioPlayer();
 
     private final HBox root = new HBox();
     private final VBox left = new VBox(10);
@@ -90,7 +89,13 @@ public class PlaylistDetailView {
         Button addButton = UI.flatButton("Add songs", Icon.ADD);
         addButton.setOnAction(e -> AddTracksDialog.show(window(), playlist, this::refresh));
         Button coverButton = UI.flatButton("Change cover", Icon.IMAGE);
-        coverButton.setOnAction(e -> changeCover());
+        coverButton.setOnAction(e -> {
+            try {
+                changeCover();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         Button renameButton = UI.flatButton("Rename", Icon.EDIT);
         renameButton.setOnAction(e -> UI.startInlineEdit(left, playlistName, playlist.getName(), playlist::setName, this::refresh));
         Button backButton = UI.flatButton("Return", Icon.BACK);
@@ -247,7 +252,7 @@ public class PlaylistDetailView {
         refresh();
     }
 
-    private void changeCover() {
+    private void changeCover() throws IOException {
         Image image = FileDialogs.chooseImage(window());
         if (image != null) {
             playlist.setCover(image);
@@ -270,7 +275,12 @@ public class PlaylistDetailView {
         return root.getScene().getWindow();
     }
 
-    public HBox getRoot() {
+    @Override
+    public Parent getRoot() {
         return root;
     }
+
+    //    public HBox getRoot() {
+//        return root;
+//    }
 }

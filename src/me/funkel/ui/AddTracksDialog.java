@@ -18,6 +18,7 @@ import me.funkel.media.AudioTrack;
 import me.funkel.playlists.Playlist;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -102,7 +103,13 @@ public class AddTracksDialog {
     private HBox createButtonRow() {
         Button cancelButton = UI.flatButton("Cancel", Icon.CLOSE);
         cancelButton.setOnAction(e -> stage.close());
-        addButton.setOnAction(e -> addToPlaylist());
+        addButton.setOnAction(e -> {
+            try {
+                addToPlaylist();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         cancelButton.setPrefWidth(130);
         addButton.setPrefWidth(130);
 
@@ -155,9 +162,14 @@ public class AddTracksDialog {
 
     // ---------- Adding ----------
 
-    private void addToPlaylist() {
-        List<AudioTrack> newTracks = files.stream().map(AudioTrack::new).toList();
-        playlist.getTracks().addAll(newTracks);
+    private void addToPlaylist() throws IOException {
+        List<AudioTrack> newTracks = files.stream()
+                .map(AudioTrack::new)
+                .toList();
+        List<String> paths = files.stream()
+                .map(File::getPath)
+                .toList();
+        playlist.addTracks(newTracks, paths);
         stage.close();
         onChanged.run();
         AudioTrack.loadMetadata(newTracks, onChanged);

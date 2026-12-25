@@ -36,91 +36,92 @@ public class ViewManager {
 
     // Preload views
     public void preloadViews() {
-        Parent originalRoot = scene.getRoot();
-        for (Parent root : new Parent[]{
-                mainMenuView.getRoot(),
-                accountView.getRoot(),
-                playlistView.getRoot(),
-                playlistDetailView.getRoot(),
-                settingsView.getRoot()
-        }) {
-            scene.setRoot(root);
-            root.applyCss();
-            root.layout();
-        }
-
-        // View on program start
-        scene.setRoot(originalRoot);
-
-//        Parent[] roots = new Parent[]{
+//        Parent originalRoot = scene.getRoot();
+//        for (Parent root : new Parent[]{
 //                mainMenuView.getRoot(),
 //                accountView.getRoot(),
 //                playlistView.getRoot(),
 //                playlistDetailView.getRoot(),
 //                settingsView.getRoot()
-//        };
+//        }) {
+//            scene.setRoot(root);
+//            root.applyCss();
+//            root.layout();
+//        }
 //
-//        AnimationTimer timer = new AnimationTimer() {
-//            private int index = 0;
-//
-//            @Override
-//            public void handle(long now) {
-//                if (index >= roots.length) {
-//                    stop();
-//                    return;
-//                }
-//
-//                Parent originalRoot = scene.getRoot();
-//                Parent root = roots[index++];
-//
-//                scene.setRoot(root);
-//                root.applyCss();
-//                root.layout();
-//
-//                scene.setRoot(originalRoot);
-//            }
-//        };
-//
-//        timer.start();
+//        // View on program start
+//        scene.setRoot(originalRoot);
+
+        Parent[] roots = new Parent[]{
+                mainMenuView.getRoot(),
+                accountView.getRoot(),
+                playlistView.getRoot(),
+                playlistDetailView.getRoot(),
+                settingsView.getRoot()
+        };
+
+        AnimationTimer timer = new AnimationTimer() {
+            private int index = 0;
+//            final Parent originalRoot = scene.getRoot();
+
+            @Override
+            public void handle(long now) {
+                if (index >= roots.length) {
+                    stop();
+//                    scene.setRoot(originalRoot);
+                    return;
+                }
+
+                Parent originalRoot = scene.getRoot();
+                Parent root = roots[index++];
+
+                scene.setRoot(root);
+                root.applyCss();
+                root.layout();
+
+                scene.setRoot(originalRoot);
+            }
+        };
+        timer.start();
     }
 
     // Navigation
 
-    private void setRoot(Parent root) {
+    private void setRoot(ViewController controller) {
 //        scene.setRoot(root);
         long start = System.nanoTime();
 
-        scene.setRoot(root);
+        scene.setRoot(controller.getRoot());
 
         long end = System.nanoTime();
 
         System.out.println(
-                root.getClass().getSimpleName() + " switch took " +
+                controller.getClass().getSimpleName() + " switch took " +
                         ((end - start) / 1_000_000.0) + " ms"
         );
     }
 
     public void showMainMenuView() {
-        setRoot(mainMenuView.getRoot());
+        setRoot(mainMenuView);
     }
 
     public void showAccountView() {
-        setRoot(accountView.getRoot());
+        setRoot(accountView);
     }
 
     public void showPlaylistView() {
         // Changes made in the detail view (rename, cover, songs) must show up in the list
         playlistView.refresh();
-        setRoot(playlistView.getRoot());
+        setRoot(playlistView);
     }
 
     public void showPlaylistDetailView(Playlist playlist) {
         playlistDetailView.setCurrentPlaylist(playlist);
-        setRoot(playlistDetailView.getRoot());
+        setRoot(playlistDetailView);
     }
 
     public void showSettingsView() {
-        setRoot(settingsView.getRoot());
+        setRoot(settingsView);
     }
 
     public Scene getScene() {

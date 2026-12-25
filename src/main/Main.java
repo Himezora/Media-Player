@@ -17,9 +17,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        Client.getClient().init();
+        Client.getInstance().initializeClient();
 
-        stage.setTitle(Client.getClient().getClientName());
+        stage.setTitle(Client.getInstance().getClientName());
 
         double screenWidth = Screen.getPrimary().getVisualBounds().getWidth();
         double screenHeight = Screen.getPrimary().getVisualBounds().getHeight();
@@ -57,14 +57,15 @@ public class Main extends Application {
                 ViewManager viewManager = new ViewManager(scene);
                 viewManager.showMainMenuView();
 
+                viewManager.preloadViews();
                 // Wait for another pulse before preloading
-                new AnimationTimer() {
-                    @Override
-                    public void handle(long now) {
-                        stop();
-                        viewManager.preloadViews();
-                    }
-                }.start();
+//                new AnimationTimer() {
+//                    @Override
+//                    public void handle(long now) {
+//                        stop();
+//                        viewManager.preloadViews();
+//                    }
+//                }.start();
             }
         }.start();
     }

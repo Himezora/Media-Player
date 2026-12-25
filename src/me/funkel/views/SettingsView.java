@@ -2,10 +2,11 @@ package me.funkel.views;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.layout.StackPane;
 
-public class SettingsView {
+public class SettingsView implements ViewController {
 
     private final StackPane root = new StackPane();
 
@@ -20,7 +21,12 @@ public class SettingsView {
         });
     }
 
-    public StackPane getRoot() {
+    @Override
+    public Parent getRoot() {
         return root;
     }
+
+//    public StackPane getRoot() {
+//        return root;
+//    }
 }

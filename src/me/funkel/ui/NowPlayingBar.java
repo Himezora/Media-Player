@@ -24,7 +24,7 @@ public class NowPlayingBar extends VBox {
     private static final double PLAY_ICON_SIZE = 22;
     private static final double SKIP_ICON_SIZE = 16;
 
-    private final AudioPlayer player = Client.getClient().getAudioPlayer();
+    private final AudioPlayer player = Client.getInstance().getAudioPlayer();
 
     private final CoverView cover = new CoverView(COVER_SIZE).withPlaceholderIcon(Icon.MUSIC_NOTE);
     private final Label title = UI.boldLabel("", 17);

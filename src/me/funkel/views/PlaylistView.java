@@ -2,6 +2,7 @@ package me.funkel.views;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.layout.*;
@@ -12,11 +13,12 @@ import me.funkel.media.AudioTrack;
 import me.funkel.playlists.Playlist;
 import me.funkel.ui.*;
 
+import java.io.IOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class PlaylistView {
+public class PlaylistView implements ViewController {
 
     private static final double PLAYLIST_COVER_SIZE = 52;
     private static final double TRACK_COVER_SIZE = 38;
@@ -24,6 +26,8 @@ public class PlaylistView {
 
     private final ViewManager viewManager;
     private final HBox root = new HBox();
+//    private final StackPane root = new StackPane();
+
     private final VBox playlistEntries = new VBox(8);
     private final VBox infoContent = new VBox(10);
     private final TextField nameField = new TextField();
@@ -37,7 +41,7 @@ public class PlaylistView {
         this.viewManager = viewManager;
 
         root.setPadding(new Insets(5));
-        root.setStyle(Theme.BACKGROUND_STYLE);
+//        root.setStyle(Theme.BACKGROUND_STYLE);
 
         VBox middle = createMiddleColumn();
         HBox.setHgrow(middle, Priority.ALWAYS);
@@ -50,6 +54,26 @@ public class PlaylistView {
         VBox content = new VBox(middleAndRight, new NowPlayingBar());
         HBox.setHgrow(content, Priority.ALWAYS);
 
+//        String backgroundPath = "/images/cherry blossom.jpg";
+        UI.setBackground(root, Theme.MAIN_BACKGROUND_PATH);
+
+//        Image image = new Image(
+//                Objects.requireNonNull(
+//                        UI.class.getResource(backgroundPath),
+//                        "Background resource not found: " + backgroundPath
+//                ).toExternalForm()
+//        );
+//        ImageView imageView = new ImageView(image);
+//        imageView.setOpacity(0.5);
+//        imageView.setPreserveRatio(false);
+//        imageView.fitWidthProperty().bind(root.widthProperty());
+//        imageView.fitHeightProperty().bind(root.heightProperty());
+
+//        HBox hBox = new HBox(createLeftColumn(), content);
+//        Region overlay = new Region();
+//        overlay.setStyle("-fx-background-color: rgba(0, 0, 0, 0.5);");
+
+//        root.getChildren().addAll(overlay, hBox);
         root.getChildren().addAll(createLeftColumn(), content);
         refresh();
     }
@@ -61,17 +85,30 @@ public class PlaylistView {
         left.setPrefWidth(Theme.SIDEBAR_WIDTH);
         left.setMinWidth(220);
         left.setPadding(new Insets(20));
-        left.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 0 1px 0 0;");
+//        left.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 0 1px 0 0;");
+        left.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 1px;");
 
 //        Label header = createHeader("Playlists");
         Label header = UI.header("Playlists");
 
         nameField.setPromptText("Playlist name");
         nameField.setStyle(Theme.INPUT_STYLE);
-        nameField.setOnAction(e -> createPlaylist());
+        nameField.setOnAction(e -> {
+            try {
+                createPlaylist();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
 
         Button createButton = UI.flatButton("Create Playlist", Icon.ADD);
-        createButton.setOnAction(e -> createPlaylist());
+        createButton.setOnAction(e -> {
+            try {
+                createPlaylist();
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
 
         Region spacer = UI.vSpacer();
 
@@ -82,15 +119,17 @@ public class PlaylistView {
         return left;
     }
 
-    private void createPlaylist() {
+    private void createPlaylist() throws IOException {
         // Highest id + 1, so ids stay unique even after deleting playlists
         int id = getPlaylists().stream().mapToInt(Playlist::getId).max().orElse(0) + 1;
         String name = nameField.getText().trim();
         if (name.isEmpty()) {
             name = "Playlist Nr. " + id;
         }
+//        Playlist playlist = new Playlist(name, id);
+//        getPlaylists().add(playlist);
         Playlist playlist = new Playlist(name, id);
-        getPlaylists().add(playlist);
+        Client.getInstance().getPlaylistManager().addPlaylist(playlist);
         nameField.clear();
         selectAndRefresh(playlist);
     }
@@ -131,6 +170,8 @@ public class PlaylistView {
     private VBox createMiddleColumn() {
         VBox middle = new VBox(10);
         middle.setPadding(new Insets(20));
+//        middle.setStyle("-fx-background-color: rgba(0, 0, 0, 0.12);");
+//        middle.setOpacity(0.71);
 
         Label header = UI.header("Your Playlists");
 
@@ -171,6 +212,7 @@ public class PlaylistView {
         cover.setOnPlay(() -> play(playlist, 0));
 
         Label name = UI.label(playlist.getName(), 18, Color.WHITE);
+//        Label name = UI.label(playlist.getName(), 18, Color.BLACK);
         // Underline on hover to show the name itself is clickable
         name.setOnMouseEntered(e -> name.setUnderline(true));
         name.setOnMouseExited(e -> name.setUnderline(false));
@@ -183,6 +225,8 @@ public class PlaylistView {
         });
 
         Label count = UI.label(Formats.songCount(playlist.getTracks().size()), 13, Theme.TEXT_FAINT);
+//        Label count = UI.label(Formats.songCount(playlist.getTracks().size()), 13, Color.BLACK);
+
         VBox texts = new VBox(2, name, count);
         texts.setAlignment(Pos.CENTER_LEFT);
         texts.setMinWidth(0);
@@ -216,7 +260,13 @@ public class PlaylistView {
         return UI.optionsMarker(
                 UI.menuItem("Infos", this::toggleInfo),
                 UI.menuItem("Add songs", () -> addSongs(playlist)),
-                UI.menuItem("Change cover", () -> changeCover(playlist)),
+                UI.menuItem("Change cover", () -> {
+                    try {
+                        changeCover(playlist);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }),
                 UI.menuItem("Rename", () -> UI.startInlineEdit(texts, name, playlist.getName(), playlist::setName, this::refresh)),
                 UI.menuItem("Delete", () -> deletePlaylist(playlist))
         );
@@ -258,6 +308,11 @@ public class PlaylistView {
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(6, 12, 6, 8));
         row.setStyle(Theme.TRACK_ROW_STYLE);
+        if (Client.getInstance().getAudioPlayer().getCurrentTrack() != null && Client.getInstance().getAudioPlayer().getCurrentTrack().equals(track)) {
+            row.setStyle(Theme.TRACK_ROW_SELECTED_STYLE);
+        } else {
+            row.setStyle(Theme.TRACK_ROW_STYLE);
+        }
         // Double click plays the song
         row.setOnMouseClicked(e -> {
             e.consume();
@@ -273,7 +328,8 @@ public class PlaylistView {
         right.setPrefWidth(300);
         right.setMinWidth(240);
         right.setPadding(new Insets(20));
-        right.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 0 0 0 1px;");
+//        right.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 0 0 0 1px;");
+        right.setStyle(Theme.PANEL_STYLE + Theme.DIVIDER_STYLE + "-fx-border-width: 1px;");
 
         right.getChildren().addAll(UI.header("Info"), infoContent);
         return right;
@@ -328,7 +384,7 @@ public class PlaylistView {
         AddTracksDialog.show(window(), playlist, this::refresh);
     }
 
-    private void changeCover(Playlist playlist) {
+    private void changeCover(Playlist playlist) throws IOException {
         Image image = FileDialogs.chooseImage(window());
         if (image != null) {
             playlist.setCover(image);
@@ -337,20 +393,30 @@ public class PlaylistView {
     }
 
     private void play(Playlist playlist, int index) {
-        Client.getClient().getAudioPlayer().play(playlist.getTracks(), index);
+        Client.getInstance().getAudioPlayer().play(playlist.getTracks(), index);
     }
 
     // ---------- Helpers ----------
 
     private List<Playlist> getPlaylists() {
-        return Client.getClient().getPlaylistManager().getPlayaDenBossa();
+        return Client.getInstance().getPlaylistManager().playlists();
     }
 
     private Window window() {
         return root.getScene().getWindow();
     }
 
-    public HBox getRoot() {
+    @Override
+    public Parent getRoot() {
         return root;
     }
+
+//    public HBox getRoot() {
+//        return root;
+//    }
+
+//    public StackPane getRoot() {
+//        return root;
+//    }
+
 }
